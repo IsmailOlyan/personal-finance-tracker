@@ -7,6 +7,10 @@ export const swaggerSpec = {
   },
   servers: [
     {
+      url: 'https://your-api-name.onrender.com',
+      description: 'Render Production Server'
+    },
+    {
       url: 'http://localhost:5000',
       description: 'Local Development Server'
     }

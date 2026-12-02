@@ -20,7 +20,7 @@ const app = express();
 // Rate Limiter (tusaale: 100 codsi 15-kii daqiiqoba IP-giiba)
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 3,
+  max: 10,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -28,6 +28,8 @@ const apiLimiter = rateLimit({
     message: 'Too many requests from this IP, please try again later.'
   }
 });
+
+
 
 // Global Middleware
 app.use(helmet());
