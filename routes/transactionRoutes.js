@@ -8,7 +8,7 @@ import {
   getSummary,
   getMonthlySummary
 } from '../controllers/transactionController.js';
-import { protect } from '../middleware/authMiddleware.js';
+import { protect } from '../middleware/auth.js';
 
 const router = express.Router();
 
