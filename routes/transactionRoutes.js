@@ -9,22 +9,26 @@ import {
   getMonthlySummary
 } from '../controllers/transactionController.js';
 import { protect } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import {
+  createTransactionSchema,
+  updateTransactionSchema
+} from '../validators/schemas.js';
 
 const router = express.Router();
 
-// Protect all transaction routes
 router.use(protect);
 
 router.get('/monthly-summary', getMonthlySummary);
 router.get('/summary', getSummary);
 
 router.route('/')
-  .post(createTransaction)
+  .post(validate(createTransactionSchema), createTransaction)
   .get(getTransactions);
 
 router.route('/:id')
   .get(getTransactionById)
-  .put(updateTransaction)
+  .put(validate(updateTransactionSchema), updateTransaction)
   .delete(deleteTransaction);
 
 export default router;
