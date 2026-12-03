@@ -14,8 +14,10 @@ import authRoutes from './routes/authRoutes.js';
 import transactionRoutes from './routes/transactionRoutes.js';
 import categoryRoutes from './routes/categoryRoutes.js';
 import uploadRoutes from './routes/upload.js';
+import adminRoutes from './routes/adminRoutes.js';
 
 const app = express();
+app.set('trust proxy', 1); // Render wuxuu isticmaalaa proxy
 
 // Rate Limiter (tusaale: 100 codsi 15-kii daqiiqoba IP-giiba)
 const apiLimiter = rateLimit({
@@ -51,13 +53,13 @@ app.use('/api/auth', authRoutes);
 app.use('/api/transactions', transactionRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/admin', adminRoutes);
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.get('/', (req, res) => res.redirect('/docs'));
 
 
 // 404 & Global Error Handlers (ugu dambayn)
-app.set('trust proxy', 1);
 app.use(notFound);
 app.use(errorHandler);
 

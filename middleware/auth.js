@@ -30,3 +30,11 @@ export const protect = async (req, res, next) => {
     });
   }
 };
+
+// Kaliya admin-ka ayaa mari kara (isticmaal protect kadib)
+export const adminOnly = (req, res, next) => {
+  if (req.user?.role !== 'admin') {
+    return res.status(403).json({ message: 'Forbidden - Admins only' });
+  }
+  next();
+};

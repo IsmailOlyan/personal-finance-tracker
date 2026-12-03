@@ -42,7 +42,8 @@ export const swaggerSpec = {
     { name: 'Auth', description: 'Authentication & user profile' },
     { name: 'Transactions', description: 'Income & expense management' },
     { name: 'Categories', description: 'Income & expense categories' },
-    { name: 'Upload', description: 'Profile picture upload' }
+    { name: 'Upload', description: 'Profile picture upload' },
+    { name: 'Admin', description: 'Admin overview (bonus)' }
   ],
   paths: {
     '/api/health': {
@@ -277,6 +278,18 @@ export const swaggerSpec = {
           400: { description: 'No file uploaded' },
           401: { description: 'Unauthorized' },
           500: { description: 'Cloudinary upload failed' }
+        }
+      }
+    },
+    '/api/admin/overview': {
+      get: {
+        tags: ['Admin'],
+        summary: 'Totals and top spending categories (admins only)',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: { description: 'Admin overview returned' },
+          401: { description: 'Unauthorized' },
+          403: { description: 'Forbidden - Admins only' }
         }
       }
     }
