@@ -1,10 +1,5 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-app.use(express.static(path.join(__dirname, 'public')));
-
-
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -12,7 +7,6 @@ import rateLimit from 'express-rate-limit';
 
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './docs/swagger.js';
-
 
 import { requestLogger } from './middleware/logger.js';
 import { notFound, errorHandler } from './middleware/error.js';
@@ -23,6 +17,7 @@ import categoryRoutes from './routes/categoryRoutes.js';
 import uploadRoutes from './routes/upload.js';
 import adminRoutes from './routes/adminRoutes.js';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 app.set('trust proxy', 1); // Render wuxuu isticmaalaa proxy
 
@@ -38,14 +33,13 @@ const apiLimiter = rateLimit({
   }
 });
 
-
-
-// Global Middleware
+// Global Middleware & Static Files
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
 app.use(requestLogger);
 app.use('/api', apiLimiter);
+app.use(express.static(path.join(__dirname, 'public')));
 
 // Health Check
 app.get('/api/health', (req, res) => {
@@ -62,9 +56,6 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
-
-app.get('/', (req, res) => res.redirect('/docs'));
-
 
 // 404 & Global Error Handlers (ugu dambayn)
 app.use(notFound);
