@@ -20,7 +20,7 @@ const app = express();
 // Rate Limiter (tusaale: 100 codsi 15-kii daqiiqoba IP-giiba)
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 100,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
