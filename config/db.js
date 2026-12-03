@@ -2,22 +2,20 @@ import mongoose from 'mongoose';
 
 const connectDB = async () => {
   try {
-    const uri =
-      process.env.NODE_ENV === 'production'
-        ? process.env.MONGO_URI_PRO
-        : process.env.MONGO_URI_DEV;
+    const isProduction = process.env.NODE_ENV === 'production';
+    const uriName = isProduction ? 'MONGO_URI_PRO' : 'MONGO_URI_DEV';
+    const uri = process.env[uriName]?.trim();
+
+    console.log('NODE_ENV:', process.env.NODE_ENV);
+    console.log(`${uriName} exists:`, Boolean(uri));
 
     if (!uri) {
-      throw new Error(
-        `MongoDB URI is missing. NODE_ENV: ${process.env.NODE_ENV}`
-      );
+      throw new Error(`${uriName} is missing. NODE_ENV: ${process.env.NODE_ENV}`);
     }
-console.log('NODE_ENV:', process.env.NODE_ENV);
-console.log('MONGO_URI_PRO exists:', !!process.env.MONGO_URI_PRO);
-console.log('MONGO_URI_DEV exists:', !!process.env.MONGO_URI_DEV);
+
     await mongoose.connect(uri);
 
-    console.log('MongoDB connected successfully');
+    console.log('✅ MongoDB connected successfully');
   } catch (error) {
     console.error('MongoDB connection failed:', error.message);
     process.exit(1);
