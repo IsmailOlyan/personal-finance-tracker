@@ -1,171 +1,62 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Personal Finance Tracker</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
-    .row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
-    input, select, button { padding: 0.5rem; }
-    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 1rem 0; }
-    .card { border: 1px solid #ddd; padding: 0.75rem; border-radius: 6px; }
-    li { display: flex; justify-content: space-between; padding: 0.4rem 0; border-bottom: 1px solid #eee; }
-    .hidden { display: none; }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finance Tracker</title>
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <h1>Personal Finance Tracker</h1>
+  <p id="msg" role="status" hidden></p>
 
-  <div id="auth-box" class="row">
-    <input id="name" placeholder="Name (register only)" />
-    <input id="email" type="email" placeholder="Email" required />
-    <input id="password" type="password" placeholder="Password" required />
-    <button onclick="auth('login')">Login</button>
-    <button onclick="auth('register')">Register</button>
-  </div>
+  <main id="auth-view" class="auth" hidden>
+    <section class="panel">
+      <h1>Finance Tracker</h1>
+      <p class="muted" id="auth-sub">Log in to your account</p>
+      <form id="auth-form">
+        <label id="name-field" hidden>Name<input id="name" autocomplete="name" minlength="2"></label>
+        <label>Email<input id="email" type="email" autocomplete="email" required></label>
+        <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary" id="auth-btn">Log in</button>
+      </form>
+      <p class="muted"><span id="switch-text">No account?</span> <button type="button" class="link" id="switch">Register</button></p>
+    </section>
+  </main>
 
-  <div id="app-box" class="hidden">
-    <div class="row">
-      <strong id="user-info"></strong>
-      <button onclick="logout()">Logout</button>
-    </div>
+  <main id="app-view" class="app" hidden>
+    <header>
+      <div class="who">
+        <label class="avatar" title="Change photo">
+          <span id="initial"></span><img id="photo" alt="Profile photo" hidden>
+          <input id="file" type="file" accept="image/*" hidden>
+        </label>
+        <div><strong id="user-name"></strong><small class="muted">Click the circle to change photo</small></div>
+      </div>
+      <button id="logout">Log out</button>
+    </header>
 
-    <div class="cards">
-      <div class="card">Income: <strong id="inc">0</strong></div>
-      <div class="card">Expense: <strong id="exp">0</strong></div>
-      <div class="card">Balance: <strong id="bal">0</strong></div>
-    </div>
+    <section class="cards">
+      <div class="panel"><small class="muted">Balance</small><b id="bal"></b></div>
+      <div class="panel"><small class="muted">Income</small><b id="inc" class="income"></b></div>
+      <div class="panel"><small class="muted">Expense</small><b id="exp" class="expense"></b></div>
+    </section>
 
-    <form id="tx-form" class="row">
-      <select id="type">
-        <option value="expense">expense</option>
-        <option value="income">income</option>
-      </select>
-      <input id="amount" type="number" step="0.01" placeholder="Amount" required />
-      <input id="category" placeholder="Category (e.g. Food)" required />
-      <input id="description" placeholder="Description" />
-      <button type="submit">Add</button>
-    </form>
+    <section class="panel">
+      <h2 id="form-title">Add transaction</h2>
+      <form id="tx-form" class="grid">
+        <label>Type<select id="type"><option value="expense">Expense</option><option value="income">Income</option></select></label>
+        <label>Amount<input id="amount" type="number" min="0.01" step="0.01" required></label>
+        <label>Category<select id="category" required></select></label>
+        <label>Date<input id="date" type="date" required></label>
+        <label class="wide">Description<input id="description"></label>
+        <div class="wide actions"><button class="primary" id="save">Add</button><button type="button" id="cancel" hidden>Cancel</button></div>
+      </form>
+    </section>
 
-    <div class="row">
-      <input id="avatar-file" type="file" accept="image/*" />
-      <button onclick="uploadAvatar()">Upload Photo</button>
-      <img id="avatar-img" width="40" height="40" style="border-radius:50%;object-fit:cover" class="hidden" />
-    </div>
+    <section class="panel"><h2>Transactions</h2><ul id="list"></ul></section>
+    <section class="panel" id="admin" hidden><h2>Admin overview</h2><p id="admin-totals"></p><ul id="admin-cats"></ul></section>
+  </main>
 
-    <ul id="tx-list"></ul>
-  </div>
-
-  <script>
-    const API = window.location.origin.startsWith('http') ? window.location.origin : 'https://personal-finance-tracker-irod.onrender.com';
-    let token = localStorage.getItem('token') || '';
-
-    const apiFetch = (path, opts = {}) => fetch(`${API}${path}`, {
-      ...opts,
-      headers: {
-        ...(opts.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...opts.headers
-      }
-    }).then(async r => {
-      const data = await r.json();
-      if (!r.ok) throw new Error(data.message || 'Request failed');
-      return data;
-    });
-
-    async function auth(mode) {
-      try {
-        const body = {
-          email: email.value,
-          password: password.value,
-          ...(mode === 'register' ? { name: name.value } : {})
-        };
-        const data = await apiFetch(`/api/auth/${mode}`, { method: 'POST', body: JSON.stringify(body) });
-        if (data.token) {
-          token = data.token;
-          localStorage.setItem('token', token);
-          loadApp();
-        } else {
-          alert('Registered! Now click Login.');
-        }
-      } catch (e) { alert(e.message); }
-    }
-
-    function logout() {
-      token = '';
-      localStorage.removeItem('token');
-      appBox().classList.add('hidden');
-      authBox().classList.remove('hidden');
-    }
-
-    async function loadApp() {
-      try {
-        const me = await apiFetch('/api/auth/me');
-        const u = me.user || me;
-        userInfo().textContent = `${u.name || u.email}`;
-        if (u.avatar) { avatarImg().src = u.avatar; avatarImg().classList.remove('hidden'); }
-        authBox().classList.add('hidden');
-        appBox().classList.remove('hidden');
-        refreshData();
-      } catch { logout(); }
-    }
-
-    async function refreshData() {
-      const [sum, list] = await Promise.all([apiFetch('/api/transactions/summary'), apiFetch('/api/transactions')]);
-      inc().textContent = sum.totalIncome ?? 0;
-      exp().textContent = sum.totalExpense ?? 0;
-      bal().textContent = sum.balance ?? 0;
-      const items = list.transactions || list || [];
-      txList().innerHTML = items.map(t => `
-        <li>
-          <span><strong>[${t.type}]</strong> ${t.category} — $${t.amount} ${t.description ? `(${t.description})` : ''}</span>
-          <button onclick="delTx('${t._id}')">✕</button>
-        </li>`).join('');
-    }
-
-    txForm().onsubmit = async (e) => {
-      e.preventDefault();
-      await apiFetch('/api/transactions', {
-        method: 'POST',
-        body: JSON.stringify({
-          type: type.value,
-          amount: Number(amount.value),
-          category: category.value,
-          description: description.value
-        })
-      });
-      e.target.reset();
-      refreshData();
-    };
-
-    async function delTx(id) {
-      await apiFetch(`/api/transactions/${id}`, { method: 'DELETE' });
-      refreshData();
-    }
-
-    async function uploadAvatar() {
-      const file = avatarFile().files[0];
-      if (!file) return alert('Choose an image first');
-      const fd = new FormData();
-      fd.append('file', file);
-      const res = await apiFetch('/api/upload/profile-picture', { method: 'POST', body: fd });
-      const url = res.url || res.avatar || res.user?.avatar;
-      if (url) { avatarImg().src = url; avatarImg().classList.remove('hidden'); }
-    }
-
-    const authBox = () => document.getElementById('auth-box');
-    const appBox = () => document.getElementById('app-box');
-    const userInfo = () => document.getElementById('user-info');
-    const inc = () => document.getElementById('inc');
-    const exp = () => document.getElementById('exp');
-    const bal = () => document.getElementById('bal');
-    const txForm = () => document.getElementById('tx-form');
-    const txList = () => document.getElementById('tx-list');
-    const avatarFile = () => document.getElementById('avatar-file');
-    const avatarImg = () => document.getElementById('avatar-img');
-
-    if (token) loadApp();
-  </script>
+  <script src="/script.js"></script>
 </body>
 </html>

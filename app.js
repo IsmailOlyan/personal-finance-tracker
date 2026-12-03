@@ -34,7 +34,11 @@ const apiLimiter = rateLimit({
 });
 
 // Global Middleware & Static Files
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: { imgSrc: ["'self'", 'data:', 'https://res.cloudinary.com'] }
+  }
+}));
 app.use(cors());
 app.use(express.json());
 app.use(requestLogger);

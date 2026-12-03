@@ -95,7 +95,8 @@ export const getMe = async (req, res) => {
         id: req.user._id,
         name: req.user.name,
         email: req.user.email,
-        role: req.user.role
+        role: req.user.role,
+        profilePicture: req.user.profilePicture
       }
     });
   } catch (error) {
