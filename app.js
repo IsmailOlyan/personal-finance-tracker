@@ -53,8 +53,11 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
+app.get('/', (req, res) => res.redirect('/docs'));
+
 
 // 404 & Global Error Handlers (ugu dambayn)
+app.set('trust proxy', 1);
 app.use(notFound);
 app.use(errorHandler);
 
