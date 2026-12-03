@@ -194,16 +194,18 @@ New accounts get the `user` role. To make one an admin, edit that user's documen
 
 ```
 personal-finance-tracker/
-├── config/          # Database and Cloudinary configuration
-├── controllers/     # Request handling logic
-├── docs/            # Swagger specification
-├── middleware/      # Auth, validation, upload, logging, errors
-├── models/          # Mongoose models (User, Transaction)
-├── routes/          # API routes
-├── utils/           # Cloudinary and token helpers
-├── validators/      # Zod schemas
-├── app.js           # Express app setup
-└── index.js         # Server entry point
+├── config/           # Database and Cloudinary configuration
+├── controllers/      # Request handling logic
+├── docs/             # Swagger specification
+├── middleware/       # Auth, validation, upload, logging, errors
+├── models/           # Mongoose models (User, Transaction)
+├── public/           # Frontend UI (index.html, styles.css, script.js)
+├── routes/           # API routes
+├── schreenshot_loom/ # Demo screenshots and Loom recordings
+├── utils/            # Cloudinary and token helpers
+├── validators/       # Zod schemas
+├── app.js            # Express app setup
+└── index.js          # Server entry point
 ```
 
 ## Deployment (Render)
@@ -225,7 +227,7 @@ personal-finance-tracker/
 
 ## Author
 
-**Ismail** ([GitHub](https://github.com/IsmailOlyan))
+**Eng Olyan** ([GitHub](https://github.com/IsmailOlyan))
 
 ## License
 
